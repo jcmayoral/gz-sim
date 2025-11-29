@@ -337,10 +337,17 @@ math::Vector3d OdometryPublisherPrivate::CalculateAngularVelocity(
     const math::Pose3d &_lastPose, const math::Pose3d &_currentPose,
     std::chrono::duration<double> _dt)
 {
+  math::Quaterniond lastRot = _lastPose.Rot();
+  math::Quaterniond currentRot = _currentPose.Rot();
+
+  // If they point to opposite hemispheres, flip one
+  if (lastRot.Dot(currentRot) < 0.0)
+    currentRot = currentRot * -1.0;
+
   // Compute the first order finite difference between current and previous
   // rotation as quaternion.
   const math::Quaterniond rotationDiff =
-    _currentPose.Rot() * _lastPose.Rot().Inverse();
+    currentRot * lastRot.Inverse();
 
   math::Vector3d rotationAxis;
   double rotationAngle;
@@ -349,7 +356,7 @@ math::Vector3d OdometryPublisherPrivate::CalculateAngularVelocity(
   const math::Vector3d angularVelocity =
     (rotationAngle / _dt.count()) * rotationAxis;
 
-  return _currentPose.Rot().RotateVectorReverse(angularVelocity);
+  return currentRot.RotateVectorReverse(angularVelocity);
 }
 
 //////////////////////////////////////////////////
