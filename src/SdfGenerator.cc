@@ -31,6 +31,7 @@
 #include "gz/sim/components/Altimeter.hh"
 #include "gz/sim/components/Camera.hh"
 #include "gz/sim/components/ChildLinkName.hh"
+#include "gz/sim/components/CpuLidar.hh"
 #include "gz/sim/components/ContactSensor.hh"
 #include "gz/sim/components/DepthCamera.hh"
 #include "gz/sim/components/ForceTorque.hh"
@@ -699,6 +700,16 @@ namespace sdf_generator
       _elem->Copy(sensor.ToElement());
       return updateSensorNameAndPose();
     }
+
+    // cpu lidar
+    auto cpuLidarComp = _ecm.Component<components::CpuLidar>(_entity);
+    if(cpuLidarComp)
+    {
+      const sdf::Sensor & sensor = cpuLidarComp->Data();
+      _elem->Copy(sensor.ToElement());
+      return updateSensorNameAndPose();
+    }
+
     // altimeter
     auto altimeterComp = _ecm.Component<components::Altimeter>(_entity);
     if (altimeterComp)
