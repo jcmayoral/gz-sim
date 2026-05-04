@@ -666,12 +666,12 @@ Rectangle {
               ComponentInspectorEditor.OnAddEntity(gps.text, "sensor");
             }
           }*/
-
+          
           MenuItem {
-            id: gpuLidar
-            text: "GPU Lidar"
+            id: cpuLidar
+            text: "Lidar"
              onTriggered: {
-              ComponentInspectorEditor.OnAddEntity("gpu_lidar", "sensor");
+              ComponentInspectorEditor.OnAddEntity("lidar", "sensor");
             }
           }
 

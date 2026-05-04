@@ -55,6 +55,7 @@
 #include "gz/sim/components/Altimeter.hh"
 #include "gz/sim/components/Camera.hh"
 #include "gz/sim/components/CastShadows.hh"
+#include "gz/sim/components/CpuLidar.hh"
 #include "gz/sim/components/ContactSensor.hh"
 #include "gz/sim/components/DepthCamera.hh"
 #include "gz/sim/components/Geometry.hh"
@@ -1030,6 +1031,63 @@ void SceneBroadcasterPrivate::SceneGraphAddEntities(
               sensorNoise->set_dynamic_bias_stddev(noise.DynamicBiasStdDev());
               sensorNoise->set_dynamic_bias_correlation_time(
                 noise.DynamicBiasCorrelationTime());
+            }
+          }
+        }
+
+        auto cpuLidarComp = _manager.Component<components::CpuLidar>(_entity);
+        if (cpuLidarComp)
+        {
+          // "lidar" es el tipo oficial para sensores de rayo basados en CPU
+          sensorMsg->set_type("lidar");
+          
+          msgs::LidarSensor * lidarSensorMsg = sensorMsg->mutable_lidar();
+          
+          // Accedemos al puntero de la metadata SDF
+          const auto * lidar = cpuLidarComp->Data().LidarSensor();
+
+          if (lidar && lidarSensorMsg)
+          {
+            // Datos Horizontales
+            lidarSensorMsg->set_horizontal_samples(lidar->HorizontalScanSamples());
+            lidarSensorMsg->set_horizontal_resolution(lidar->HorizontalScanResolution());
+            lidarSensorMsg->set_horizontal_min_angle(lidar->HorizontalScanMinAngle().Radian());
+            lidarSensorMsg->set_horizontal_max_angle(lidar->HorizontalScanMaxAngle().Radian());
+            
+            // Datos Verticales
+            lidarSensorMsg->set_vertical_samples(lidar->VerticalScanSamples());
+            lidarSensorMsg->set_vertical_resolution(lidar->VerticalScanResolution());
+            lidarSensorMsg->set_vertical_min_angle(lidar->VerticalScanMinAngle().Radian());
+            lidarSensorMsg->set_vertical_max_angle(lidar->VerticalScanMaxAngle().Radian());
+            
+            // Rangos
+            lidarSensorMsg->set_range_min(lidar->RangeMin());
+            lidarSensorMsg->set_range_max(lidar->RangeMax());
+            lidarSensorMsg->set_range_resolution(lidar->RangeResolution());
+
+            // Configuración de Ruido
+            msgs::SensorNoise *sensorNoise = lidarSensorMsg->mutable_noise();
+            if (sensorNoise)
+            {
+              const auto noise = lidar->LidarNoise();
+              switch(noise.Type())
+              {
+                case sdf::NoiseType::GAUSSIAN:
+                  sensorNoise->set_type(msgs::SensorNoise::GAUSSIAN);
+                  break;
+                case sdf::NoiseType::GAUSSIAN_QUANTIZED:
+                  sensorNoise->set_type(msgs::SensorNoise::GAUSSIAN_QUANTIZED);
+                  break;
+                default:
+                  sensorNoise->set_type(msgs::SensorNoise::NONE);
+              }
+              sensorNoise->set_mean(noise.Mean());
+              sensorNoise->set_stddev(noise.StdDev());
+              sensorNoise->set_bias_mean(noise.BiasMean());
+              sensorNoise->set_bias_stddev(noise.BiasStdDev());
+              sensorNoise->set_precision(noise.Precision());
+              sensorNoise->set_dynamic_bias_stddev(noise.DynamicBiasStdDev());
+              sensorNoise->set_dynamic_bias_correlation_time(noise.DynamicBiasCorrelationTime());
             }
           }
         }

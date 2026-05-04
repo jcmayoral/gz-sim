@@ -40,6 +40,7 @@
 #include <gz/sim/components/AirPressureSensor.hh>
 #include <gz/sim/components/Altimeter.hh>
 #include <gz/sim/components/Camera.hh>
+#include <gz/sim/components/CpuLidar.hh>
 #include <gz/sim/components/ChildLinkName.hh>
 #include <gz/sim/components/GpuLidar.hh>
 #include <gz/sim/components/Imu.hh>
@@ -515,6 +516,55 @@ void printGpuLidar(const uint64_t _entity,
 }
 
 //////////////////////////////////////////////////
+void printCpuLidar(const uint64_t _entity,
+    const EntityComponentManager &_ecm, int _spaces)
+{
+  auto comp = _ecm.Component<components::CpuLidar>(_entity);
+  if (!comp)
+    return;
+
+  const sdf::Sensor &sensor = comp->Data();
+  const sdf::Lidar *lidar = sensor.LidarSensor();
+
+  if (!lidar)
+    return;
+
+  // Impresión de Rangos
+  std::cout << std::string(_spaces, ' ') << "- Range:\n";
+  std::cout << std::string(_spaces+2, ' ') << "- Min (m): "
+    << lidar->RangeMin() << std::endl;
+  std::cout << std::string(_spaces+2, ' ') << "- Max (m): "
+    << lidar->RangeMax() << std::endl;
+  std::cout << std::string(_spaces+2, ' ') << "- Resolution: "
+    << lidar->RangeResolution() << std::endl;
+
+  // Impresión de Escaneo Horizontal
+  std::cout << std::string(_spaces, ' ') << "- Horizontal scan:\n";
+  std::cout << std::string(_spaces+2, ' ') << "- Samples: "
+    << lidar->HorizontalScanSamples() << std::endl;
+  std::cout << std::string(_spaces+2, ' ') << "- Resolution: "
+    << lidar->HorizontalScanResolution() << std::endl;
+  std::cout << std::string(_spaces+2, ' ') << "- Min angle (rad): "
+    << lidar->HorizontalScanMinAngle().Radian() << std::endl;
+  std::cout << std::string(_spaces+2, ' ') << "- Max angle (rad): "
+    << lidar->HorizontalScanMaxAngle().Radian() << std::endl;
+
+  // Impresión de Escaneo Vertical
+  std::cout << std::string(_spaces, ' ') << "- Vertical scan:\n";
+  std::cout << std::string(_spaces+2, ' ') << "- Samples: "
+    << lidar->VerticalScanSamples() << std::endl;
+  std::cout << std::string(_spaces+2, ' ') << "- Resolution: "
+    << lidar->VerticalScanResolution() << std::endl;
+  std::cout << std::string(_spaces+2, ' ') << "- Min angle (rad): "
+    << lidar->VerticalScanMinAngle().Radian() << std::endl;
+  std::cout << std::string(_spaces+2, ' ') << "- Max angle (rad): "
+    << lidar->VerticalScanMaxAngle().Radian() << std::endl;
+
+  std::cout << std::string(_spaces, ' ') << "- Noise:\n";
+  printNoise(lidar->LidarNoise(), _spaces + 2, "m");
+}
+
+//////////////////////////////////////////////////
 void printMagnetometer(const uint64_t _entity,
     const EntityComponentManager &_ecm, int _spaces)
 {
@@ -689,6 +739,7 @@ void printLinks(const uint64_t _modelEntity,
       printAltimeter(sensor, _ecm, spaces + 2);
       printCamera(sensor, _ecm, spaces + 2);
       printGpuLidar(sensor, _ecm, spaces + 2);
+      printCpuLidar(sensor, _ecm, spaces + 2);
       printImu(sensor, _ecm, spaces + 2);
       printMagnetometer(sensor, _ecm, spaces + 2);
       printRgbdCamera(sensor, _ecm, spaces + 2);
